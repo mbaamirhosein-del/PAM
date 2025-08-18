@@ -1,0 +1,36 @@
+Flocculation Analyzer - Windows Quick Start
+
+Option 1: Run website (no Docker, no EXE)
+1) Open scripts\run_local_windows.bat (double-click)
+2) Wait for setup the first time; your browser opens at http://127.0.0.1:8000
+3) Password: changeme (change inside the .bat file if you want)
+
+Option 2: Build the EXE
+1) Double-click scripts\build_windows.bat
+2) After it finishes, run dist\FlocAnalyzer.exe
+3) Browser opens at http://127.0.0.1:8000
+
+Change the password
+- Edit scripts\run_local_windows.bat and replace APP_PASSWORD=changeme
+
+Notes
+- Outputs are saved in data\outputs\<job-id>\
+- To use from your phone, find your PC IPv4 and open http://<your-ip>:8000 on the phone (both on same Wi-Fi)
+Flocculation Analyzer - Windows Quick Start
+
+Option 1: Run website (no Docker, no EXE)
+1) Open scripts\run_local_windows.bat (double-click)
+2) Wait for setup the first time; your browser opens at http://127.0.0.1:8000
+3) Password: changeme (change inside the .bat file if you want)
+
+Option 2: Build the EXE
+1) Double-click scripts\build_windows.bat
+2) After it finishes, run dist\FlocAnalyzer.exe
+3) Browser opens at http://127.0.0.1:8000
+
+Change the password
+- Edit scripts\run_local_windows.bat and replace APP_PASSWORD=changeme
+
+Notes
+- Outputs are saved in data\outputs\<job-id>\
+- To use from your phone, find your PC IPv4 and open http://<your-ip>:8000 on the phone (both on same Wi-Fi)

@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card">
+  <h2>Sign in</h2>
+  {% if error %}
+  <div class="error">{{ error }}</div>
+  {% endif %}
+  <form method="post" action="/login">
+    <label>Password</label>
+    <input type="password" name="password" placeholder="Enter password" required />
+    <button type="submit">Continue</button>
+  </form>
+</div>
+{% endblock %}
+
