@@ -2,7 +2,7 @@
 block_cipher = None
 
 a = Analysis(
-    ['server.py'],
+    ['run_local.py'],
     pathex=[],
     binaries=[],
     datas=[('app/templates', 'app/templates'), ('app/static', 'app/static')],
@@ -18,7 +18,7 @@ exe = EXE(
     a.scripts,
     [],
     exclude_binaries=True,
-    name='server',
+    name='FlocAnalyzer',
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
@@ -38,6 +38,6 @@ coll = COLLECT(
     strip=False,
     upx=True,
     upx_exclude=[],
-    name='server'
+    name='FlocAnalyzer'
 )
 

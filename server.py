@@ -1,4 +1,5 @@
 import os
+import sys
 import uuid
 from typing import Optional
 
@@ -16,10 +17,16 @@ SECRET_KEY = os.getenv('SECRET_KEY', 'replace-this-secret')
 
 app = FastAPI(title='Flocculation Analyzer')
 
-app.mount('/static', StaticFiles(directory='app/static'), name='static')
-app.mount('/data', StaticFiles(directory='data'), name='data')
 
-templates = Jinja2Templates(directory='app/templates')
+def resource_path(*parts: str) -> str:
+    base = getattr(sys, '_MEIPASS', os.path.abspath('.'))
+    return os.path.join(base, *parts)
+
+
+app.mount('/static', StaticFiles(directory=resource_path('app', 'static')), name='static')
+app.mount('/data', StaticFiles(directory=os.path.abspath('data')), name='data')
+
+templates = Jinja2Templates(directory=resource_path('app', 'templates'))
 
 
 def get_signer() -> TimestampSigner:
