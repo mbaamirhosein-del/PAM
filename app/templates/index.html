@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card">
+  <h2>Upload flocculation test video</h2>
+  {% if error %}
+  <div class="error">{{ error }}</div>
+  {% endif %}
+  <form method="post" action="/upload" enctype="multipart/form-data">
+    <label>Video file (MP4)</label>
+    <input type="file" name="file" accept="video/mp4,video/*" required />
+
+    <div class="grid">
+      <div>
+        <label>Left label</label>
+        <input name="left_label" value="Lab-Dried" />
+      </div>
+      <div>
+        <label>Right label</label>
+        <input name="right_label" value="Oven-Dried" />
+      </div>
+    </div>
+
+    <label>Start time (seconds)</label>
+    <input type="number" step="0.1" name="start_time" value="1" />
+
+    <button type="submit">Process Video</button>
+  </form>
+</div>
+{% endblock %}
+

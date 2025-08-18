@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card">
+  <h2>Results</h2>
+  <p>Job ID: {{ job_id }}</p>
+  <div class="grid">
+    <div>
+      <h3>ROI Detection</h3>
+      {% if roi_url %}
+      <img src="{{ roi_url }}" alt="ROI" class="asset" />
+      <p><a href="{{ roi_url }}" download>Download ROI image</a></p>
+      {% else %}
+      <p>Not available</p>
+      {% endif %}
+    </div>
+    <div>
+      <h3>Graph</h3>
+      {% if graph_url %}
+      <img src="{{ graph_url }}" alt="Graph" class="asset" />
+      <p><a href="{{ graph_url }}" download>Download graph</a></p>
+      {% else %}
+      <p>Not available</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <h3>Processed Video</h3>
+  {% if video_url %}
+  <video controls class="video">
+    <source src="{{ video_url }}" type="video/mp4" />
+    Your browser does not support the video tag.
+  </video>
+  <p><a href="{{ video_url }}" download>Download processed video</a></p>
+  {% else %}
+  <p>Not available</p>
+  {% endif %}
+
+  <p><a href="/">Process another video</a></p>
+</div>
+{% endblock %}
+
