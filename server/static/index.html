@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Flocculation Analyzer</title>
+  <style>
+    :root { --maxw: 900px; }
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, 'Helvetica Neue', Arial, sans-serif; margin: 0; background: #0b1220; color: #e6edf3; }
+    header { padding: 16px; border-bottom: 1px solid #1f2a44; }
+    main { padding: 16px; max-width: var(--maxw); margin: 0 auto; }
+    .card { background: #0f172a; border: 1px solid #1f2a44; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+    label { display:block; margin: 8px 0 4px; color: #9fb3c8; }
+    input[type="text"], input[type="number"], input[type="password"], input[type="file"] { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #263043; background: #0b1220; color: #e6edf3; }
+    button { background: #2563eb; color: white; border: none; padding: 10px 14px; border-radius: 8px; cursor: pointer; }
+    button[disabled] { opacity: 0.6; cursor: not-allowed; }
+    .row { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 720px) { .row { grid-template-columns: 1fr 1fr; } }
+    .media { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 880px) { .media { grid-template-columns: 1fr 1fr; } }
+    video, img { width: 100%; border-radius: 10px; border: 1px solid #1f2a44; background: #000; }
+    .muted { color: #9fb3c8; font-size: 14px; }
+    .hidden { display: none; }
+  </style>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0b1220" />
+</head>
+<body>
+  <header>
+    <div style="max-width: var(--maxw); margin: 0 auto; display:flex; align-items:center; justify-content: space-between; gap: 12px;">
+      <h2 style="margin:0; font-weight: 600;">Flocculation Analyzer</h2>
+      <div>
+        <button id="logoutBtn" class="hidden" onclick="logout()">Log out</button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section id="authCard" class="card">
+      <h3>Restricted access</h3>
+      <p class="muted">Enter the password to continue.</p>
+      <label for="password">Password</label>
+      <input type="password" id="password" autocomplete="current-password" />
+      <div style="margin-top:12px; display:flex; gap:8px;">
+        <button id="loginBtn" onclick="login()">Unlock</button>
+        <span id="loginError" class="muted" style="color:#fca5a5;"></span>
+      </div>
+    </section>
+
+    <section id="uploadCard" class="card hidden">
+      <h3>Upload video</h3>
+      <div class="row">
+        <div>
+          <label for="leftLabel">Left label</label>
+          <input id="leftLabel" type="text" value="Left" />
+        </div>
+        <div>
+          <label for="rightLabel">Right label</label>
+          <input id="rightLabel" type="text" value="Right" />
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label for="startTime">Start time (seconds)</label>
+          <input id="startTime" type="number" step="0.1" value="1" />
+        </div>
+        <div>
+          <label for="videoFile">Video file</label>
+          <input id="videoFile" type="file" accept="video/*" />
+        </div>
+      </div>
+      <div style="margin-top:12px; display:flex; gap:8px; align-items:center;">
+        <button id="analyzeBtn" onclick="analyze()">Analyze</button>
+        <span id="status" class="muted"></span>
+      </div>
+      <p class="muted" style="margin-top:8px;">Tip: Keep the cylinders centered and stable in frame for the first 5 seconds for best ROI detection.</p>
+    </section>
+
+    <section id="resultsCard" class="card hidden">
+      <h3>Results</h3>
+      <div class="media">
+        <div>
+          <h4>Annotated Video</h4>
+          <video id="outVideo" controls playsinline></video>
+          <p class="muted">If the video does not play in your browser, use the download link below.</p>
+          <a id="videoDownload" download>Download video</a>
+        </div>
+        <div>
+          <h4>ROI Detection</h4>
+          <img id="roiImg" alt="ROI detection" />
+        </div>
+      </div>
+      <div style="margin-top:16px;">
+        <h4>Interface Level Graph</h4>
+        <img id="graphImg" alt="Graph" />
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const api = {
+      ping: async (pw) => fetch('/api/ping', { headers: { 'X-Password': pw } }),
+      analyze: async (pw, formData) => fetch('/api/analyze', { method: 'POST', headers: { 'X-Password': pw }, body: formData }),
+    };
+
+    function getPW() { return sessionStorage.getItem('pw') || ''; }
+    function setPW(pw) { sessionStorage.setItem('pw', pw); }
+    function clearPW() { sessionStorage.removeItem('pw'); }
+
+    function show(id, on=true){ document.getElementById(id).classList.toggle('hidden', !on); }
+
+    async function login() {
+      const pw = document.getElementById('password').value.trim();
+      document.getElementById('loginError').textContent = '';
+      const res = await api.ping(pw);
+      if (res.ok) {
+        setPW(pw);
+        show('authCard', false);
+        show('uploadCard', true);
+        document.getElementById('logoutBtn').classList.remove('hidden');
+      } else {
+        document.getElementById('loginError').textContent = 'Invalid password';
+      }
+    }
+
+    function logout() {
+      clearPW();
+      show('authCard', true);
+      show('uploadCard', false);
+      show('resultsCard', false);
+      document.getElementById('logoutBtn').classList.add('hidden');
+    }
+
+    async function analyze() {
+      const pw = getPW();
+      if (!pw) return logout();
+      const leftLabel = document.getElementById('leftLabel').value.trim() || 'Left';
+      const rightLabel = document.getElementById('rightLabel').value.trim() || 'Right';
+      const startTime = document.getElementById('startTime').value || '1';
+      const fileInput = document.getElementById('videoFile');
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) { alert('Please choose a video file.'); return; }
+      const statusEl = document.getElementById('status');
+      statusEl.textContent = 'Uploading and analyzing… this can take a while for long videos.';
+      document.getElementById('analyzeBtn').disabled = true;
+      const form = new FormData();
+      form.append('left_label', leftLabel);
+      form.append('right_label', rightLabel);
+      form.append('start_time', startTime);
+      form.append('video', file, file.name);
+      try {
+        const res = await api.analyze(pw, form);
+        if (!res.ok) {
+          const err = await res.json().catch(()=>({detail: res.statusText}));
+          throw new Error(err.detail || 'Analysis failed');
+        }
+        const data = await res.json();
+        // Populate results
+        const v = document.getElementById('outVideo');
+        v.src = data.analysis_video_url;
+        document.getElementById('videoDownload').href = data.analysis_video_url;
+        document.getElementById('roiImg').src = data.debug_image_url + `?t=${Date.now()}`;
+        document.getElementById('graphImg').src = data.graph_url + `?t=${Date.now()}`;
+        show('resultsCard', true);
+        statusEl.textContent = 'Done.';
+      } catch (e) {
+        console.error(e);
+        statusEl.textContent = e.message || 'Failed.';
+      } finally {
+        document.getElementById('analyzeBtn').disabled = false;
+      }
+    }
+
+    // Auto-restore session
+    (async function init(){
+      const pw = getPW();
+      if (pw) {
+        const res = await api.ping(pw);
+        if (res.ok) {
+          show('authCard', false);
+          show('uploadCard', true);
+          document.getElementById('logoutBtn').classList.remove('hidden');
+        } else {
+          clearPW();
+        }
+      }
+    })();
+  </script>
+</body>
+</html>
